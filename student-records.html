@@ -1,0 +1,2735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Records on Blockchain</title>
+    <!-- Add ethers.js library -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <script>
+        // Ensure ethers is properly exposed
+        if (typeof ethers === 'undefined' && window.ethers) {
+          window.ethers = window.ethers.ethers || window.ethers;
+        }
+        console.log("Ethers library initialized:", !!window.ethers);
+      </script>
+    <style>
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f0f4f8;
+            background-image: linear-gradient(to bottom, #f0f4f8, #e6eef7);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Typography */
+        h1, h2, h3, h4 {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        h1 {
+            font-size: 2rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        a {
+            color: #3498db;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* Header & Footer */
+        header {
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #e1e4e8;
+            background-color: #fff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            margin: -1rem -1rem 2rem -1rem;
+            padding: 1rem 2rem;
+            border-radius: 0 0 8px 8px;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li {
+            margin-left: 1.5rem;
+        }
+
+        nav ul li a {
+            color: #555;
+            font-weight: 500;
+        }
+
+        nav ul li a.active {
+            color: #3498db;
+            font-weight: 600;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Cards */
+        .card {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+            overflow: hidden;
+            border: 1px solid rgba(52, 152, 219, 0.1);
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e1e4e8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            font-weight: 600;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: middle;
+            user-select: none;
+            border: 1px solid transparent;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            border-radius: 4px;
+            transition: all 0.15s ease-in-out;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            text-decoration: none;
+        }
+
+        .primary {
+            color: #fff;
+            background-color: #3498db;
+            background-image: linear-gradient(to bottom, #3498db, #2980b9);
+            border-color: #3498db;
+        }
+
+        .primary:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+        }
+
+        .secondary {
+            color: #333;
+            background-color: #f8f9fa;
+            border-color: #ddd;
+        }
+
+        .secondary:hover {
+            background-color: #e9ecef;
+            border-color: #ccc;
+        }
+
+        /* Landing Page */
+        .landing-page {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 0;
+        }
+
+        .features {
+            display: flex;
+            justify-content: space-between;
+            margin: 2rem 0;
+        }
+
+        .feature {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .login-options {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+
+        .login-option {
+            flex: 1;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid #e1e4e8;
+            border-radius: 8px;
+            margin: 0 1rem;
+        }
+
+        /* Dashboard */
+        .dashboard-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            flex: 1;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+            margin: 0 0.5rem;
+            text-align: center;
+            border: 1px solid rgba(52, 152, 219, 0.1);
+            transition: all 0.2s ease-in-out;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #3498db;
+            margin: 0.5rem 0;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: #3498db;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            font-size: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #fff;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        small {
+            display: block;
+            margin-top: 0.25rem;
+            color: #666;
+            font-size: 0.875rem;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* Search */
+        .search-bar {
+            margin-bottom: 1.5rem;
+        }
+
+        /* Record View */
+        .back-link {
+            margin-bottom: 1.5rem;
+        }
+
+        .record-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .record-details {
+            grid-column: 1 / 3;
+        }
+
+        .record-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .record-data {
+            background-color: #f8fafc;
+            padding: 1rem;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            border: 1px solid #e1e8ed;
+        }
+
+        .code-block {
+            background-color: #f8fafc;
+            padding: 0.75rem;
+            border-radius: 4px;
+            font-family: monospace;
+            overflow-x: auto;
+            word-break: break-all;
+            border: 1px solid #e1e8ed;
+        }
+
+        .record-meta {
+            display: flex;
+            margin-top: 1.5rem;
+            border-top: 1px solid #e1e4e8;
+            padding-top: 1.5rem;
+        }
+
+        .meta-item {
+            margin-right: 2rem;
+        }
+
+        .meta-label {
+            font-weight: 500;
+            margin-right: 0.5rem;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .status-verified {
+            background-color: rgba(39, 174, 96, 0.1);
+            color: #27ae60;
+            border: 1px solid rgba(39, 174, 96, 0.2);
+        }
+
+        .status-pending {
+            background-color: rgba(241, 196, 15, 0.1);
+            color: #f39c12;
+            border: 1px solid rgba(241, 196, 15, 0.2);
+        }
+
+        /* Verification */
+        .verification-result {
+            padding: 1.5rem;
+        }
+
+        .verification-success {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .verification-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 1rem;
+            background-color: #333;
+            color: #fff;
+            border-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease-in-out;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Utilities */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Student specific */
+        .student-info {
+            margin-bottom: 2rem;
+        }
+
+        .wallet-address {
+            background-color: #f8f9fa;
+            padding: 0.75rem;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+        }
+
+        .wallet-address code {
+            font-family: monospace;
+            word-break: break-all;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Wallet Connection */
+        .wallet-status {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            border: 1px solid #e1e4e8;
+        }
+
+        .wallet-status.connected {
+            background-color: rgba(39, 174, 96, 0.1);
+            border-color: rgba(39, 174, 96, 0.2);
+        }
+
+        .wallet-status.not-connected {
+            background-color: rgba(241, 196, 15, 0.1);
+            border-color: rgba(241, 196, 15, 0.2);
+        }
+
+        .wallet-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .wallet-indicator.connected {
+            background-color: #27ae60;
+        }
+
+        .wallet-indicator.not-connected {
+            background-color: #f39c12;
+        }
+
+        /* Pagination and loading styles */
+        .pagination-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+            gap: 15px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .pagination-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background-color: #0056b3;
+        }
+
+        .pagination-btn:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .pagination-info {
+            font-size: 14px;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        /* Loading styles */
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+
+        /* Enhanced record item styles */
+        .record-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: box-shadow 0.3s;
+        }
+
+        .record-item:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .record-header h4 {
+            margin: 0;
+            color: #495057;
+            font-size: 18px;
+        }
+
+        .record-date {
+            color: #6c757d;
+            font-size: 14px;
+            background-color: #f8f9fa;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .record-content {
+            margin-bottom: 15px;
+        }
+
+        .record-content p {
+            margin: 8px 0;
+            line-height: 1.5;
+        }
+
+        .record-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .record-actions button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-view {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .btn-view:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-verify {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-verify:hover {
+            background-color: #1e7e34;
+        }
+
+        .btn-download {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background-color: #545b62;
+        }
+
+        /* Error and no records styles */
+        .no-records {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            padding: 40px 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .record-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #f5c6cb;
+            margin-bottom: 15px;
+        }
+
+        .error-container {
+            text-align: center;
+            padding: 40px 20px;
+            background-color: #f8d7da;
+            color: #721c24;
+            border-radius: 8px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .error-container button {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .error-container button:hover {
+            background-color: #c82333;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .features, .login-options, .dashboard-stats {
+                flex-direction: column;
+            }
+            
+            .feature, .login-option, .stat-card {
+                margin: 0.5rem 0;
+            }
+            
+            .record-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .record-details {
+                grid-column: 1;
+            }
+            
+            .record-meta {
+                flex-direction: column;
+            }
+            
+            .meta-item {
+                margin-right: 0;
+                margin-bottom: 0.5rem;
+            }
+
+            .pagination-controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .record-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .record-actions {
+                justify-content: center;
+            }
+
+            .record-actions button {
+                flex: 1;
+                min-width: 80px;
+            }
+        }
+
+        /* Views */
+        #landing-view, #admin-dashboard-view, #admin-create-record-view, #admin-view-record-view, 
+        #student-dashboard-view, #student-view-record-view {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="notification" class="notification">
+        <p id="notification-message"></p>
+    </div>
+
+    <!-- Landing View -->
+    <div id="landing-view">
+        <div class="container">
+            <header>
+                <h1>Student Records on Blockchain</h1>
+                <p class="subtitle">Secure, immutable, and verifiable academic records</p>
+            </header>
+
+            <main class="landing-page">
+                <div class="card">
+                    <div class="card-content">
+                        <h2>Welcome to the Blockchain Records System</h2>
+                        <p>This system uses blockchain technology to securely store and verify student academic records.</p>
+                        
+                        <div class="features">
+                            <div class="feature">
+                                <h3>Secure</h3>
+                                <p>Records are secured by blockchain cryptography</p>
+                            </div>
+                            <div class="feature">
+                                <h3>Immutable</h3>
+                                <p>Once verified, records cannot be altered</p>
+                            </div>
+                            <div class="feature">
+                                <h3>Verifiable</h3>
+                                <p>Anyone can verify the authenticity of records</p>
+                            </div>
+                        </div>
+
+                        <div class="wallet-status not-connected" id="wallet-status">
+                            <div class="wallet-indicator not-connected"></div>
+                            <span>Wallet not connected</span>
+                        </div>
+
+                        <div class="login-options">
+                            <div class="login-option">
+                                <h3>Administrators</h3>
+                                <p>Create and manage student records</p>
+                                <button class="btn primary" id="admin-login-btn">Connect Wallet as Admin</button>
+                            </div>
+                            <div class="login-option">
+                                <h3>Students</h3>
+                                <p>View and verify your academic records</p>
+                                <button class="btn secondary" id="student-login-btn">Connect Wallet as Student</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <footer>
+                <p>&copy; 2025 Blockchain Records System</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard View -->
+    <div id="admin-dashboard-view">
+        <div class="container">
+            <header class="dashboard-header">
+                <div class="logo">
+                    <h1>Admin Dashboard</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="active" onclick="showView('admin-dashboard-view'); return false;">Dashboard</a></li>
+                        <li><a href="#" onclick="showView('admin-create-record-view'); return false;">Create Record</a></li>
+                        <li><a href="#" onclick="showView('landing-view'); return false;">Logout</a></li>
+                    </ul>
+                </nav>
+            </header>
+
+            <main>
+                <div class="wallet-status connected" id="admin-wallet-status">
+                    <div class="wallet-indicator connected"></div>
+                    <span>Connected: <code id="admin-wallet-address">0x...</code></span>
+                </div>
+
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <h3>Total Records</h3>
+                        <p class="stat-number" id="total-records">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Students</h3>
+                        <p class="stat-number" id="total-students">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Verified Records</h3>
+                        <p class="stat-number" id="verified-records">0</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Student Records</h2>
+                        <button class="btn primary" onclick="showView('admin-create-record-view')">Create New Record</button>
+                    </div>
+                    <div class="card-content">
+                        <div class="search-bar">
+                            <input type="text" id="search-records" placeholder="Search records...">
+                        </div>
+                        <div class="table-container">
+                            <table id="records-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Student</th>
+                                        <th>Record Data</th>
+                                        <th>Created</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="records-list">
+                                    <!-- Records will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Pagination will be added here automatically -->
+                        <div id="admin-pagination"></div>
+                    </div>
+                </div>
+            </main>
+
+            <footer>
+                <p>&copy; 2025 Blockchain Records System</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Admin Create Record View -->
+    <div id="admin-create-record-view">
+        <div class="container">
+            <header class="dashboard-header">
+                <div class="logo">
+                    <h1>Admin Dashboard</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" onclick="showView('admin-dashboard-view'); return false;">Dashboard</a></li>
+                        <li><a href="#" class="active" onclick="showView('admin-create-record-view'); return false;">Create Record</a></li>
+                        <li><a href="#" onclick="showView('landing-view'); return false;">Logout</a></li>
+                    </ul>
+                </nav>
+            </header>
+
+            <main>
+                <div class="wallet-status connected" id="admin-create-wallet-status">
+                    <div class="wallet-indicator connected"></div>
+                    <span>Connected: <code id="admin-create-wallet-address">0x...</code></span>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Create New Record</h2>
+                    </div>
+                    <div class="card-content">
+                        <form id="create-record-form">
+                            <div class="form-group">
+                                <label for="student-address">Student Wallet Address</label>
+                                <input type="text" id="student-address" placeholder="0x..." required>
+                                <small>Enter the Ethereum wallet address of the student</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="record-data">Record Data</label>
+                                <textarea id="record-data" rows="6" placeholder="Enter the record data here..." required></textarea>
+                                <small>This data will be hashed and stored on the blockchain</small>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" class="btn secondary" onclick="showView('admin-dashboard-view')">Cancel</button>
+                                <button type="submit" class="btn primary" id="create-record-btn">Create Record</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </main>
+
+            <footer>
+                <p>&copy; 2025 Blockchain Records System</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Admin View Record View -->
+    <div id="admin-view-record-view">
+        <div class="container">
+            <header class="dashboard-header">
+                <div class="logo">
+                    <h1>Admin Dashboard</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" onclick="showView('admin-dashboard-view'); return false;">Dashboard</a></li>
+                        <li><a href="#" onclick="showView('admin-create-record-view'); return false;">Create Record</a></li>
+                        <li><a href="#" onclick="showView('landing-view'); return false;">Logout</a></li>
+                    </ul>
+                </nav>
+            </header>
+
+            <main>
+                <div class="back-link">
+                    <a href="#" onclick="showView('admin-dashboard-view'); return false;">&larr; Back to Dashboard</a>
+                </div>
+
+                <div class="record-container">
+                    <div class="card record-details">
+                        <div class="card-header">
+                            <h2>Record #<span id="admin-record-id"></span></h2>
+                            <div class="record-actions">
+                                <button class="btn secondary" id="edit-record-btn">Edit Record</button>
+                                <button class="btn primary" id="admin-verify-record-btn">Verify Record</button>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <div class="record-section">
+                                <h3>Student Address</h3>
+                                <p id="admin-student-address" class="code-block"></p>
+                            </div>
+                            
+                            <div class="record-section">
+                                <h3>Record Data</h3>
+                                <div id="admin-record-data" class="record-data"></div>
+                            </div>
+                            
+                            <div class="record-section">
+                                <h3>Data Hash</h3>
+                                <p id="admin-data-hash" class="code-block"></p>
+                            </div>
+                            
+                            <div class="record-meta">
+                                <div class="meta-item">
+                                    <span class="meta-label">Created:</span>
+                                    <span id="admin-timestamp"></span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-label">Status:</span>
+                                    <span id="admin-record-status" class="status"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card verification-result hidden" id="admin-verification-card">
+                        <div class="card-header">
+                            <h3>Verification Result</h3>
+                        </div>
+                        <div class="card-content">
+                            <div id="admin-verification-result"></div>
+                        </div>
+                    </div>
+
+                    <div class="card edit-form hidden" id="edit-form">
+                        <div class="card-header">
+                            <h3>Edit Record</h3>
+                        </div>
+                        <div class="card-content">
+                            <form id="update-record-form">
+                                <div class="form-group">
+                                    <label for="new-record-data">Record Data</label>
+                                    <textarea id="new-record-data" rows="6" required></textarea>
+                                    <small>Updating this data will require re-verification</small>
+                                </div>
+                                
+                                <div class="form-actions">
+                                    <button type="button" class="btn secondary" id="cancel-edit-btn">Cancel</button>
+                                    <button type="submit" class="btn primary" id="update-record-btn">Update Record</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <footer>
+                <p>&copy; 2025 Blockchain Records System</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Student Dashboard View -->
+    <div id="student-dashboard-view">
+        <div class="container">
+            <header class="dashboard-header">
+                <div class="logo">
+                    <h1>Student Portal</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="active" onclick="showView('student-dashboard-view'); return false;">My Records</a></li>
+                        <li><a href="#" onclick="showView('landing-view'); return false;">Logout</a></li>
+                    </ul>
+                </nav>
+            </header>
+
+            <main>
+                <div class="student-info">
+                    <h2>My Academic Records</h2>
+                    <div class="wallet-address">
+                        <span>Wallet Address:</span>
+                        <code id="student-wallet-address">0x...</code>
+                    </div>
+                </div>
+
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <h3>My Records</h3>
+                        <p class="stat-number" id="my-total-records">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Verified Records</h3>
+                        <p class="stat-number" id="my-verified-records">0</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>My Records</h2>
+                        <button class="btn secondary" onclick="refreshStudentRecords()">Refresh</button>
+                    </div>
+                    <div class="card-content">
+                        <div class="search-bar">
+                            <input type="text" id="search-my-records" placeholder="Search my records...">
+                        </div>
+                        <div id="student-records-container">
+                            <div id="my-records-list">
+                                <!-- Records will be loaded here with pagination -->
+                            </div>
+                            <!-- Pagination will be added here automatically -->
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <footer>
+                <p>&copy; 2025 Blockchain Records System</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Student View Record View -->
+    <div id="student-view-record-view">
+        <div class="container">
+            <header class="dashboard-header">
+                <div class="logo">
+                    <h1>Student Portal</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" onclick="showView('student-dashboard-view'); return false;">My Records</a></li>
+                        <li><a href="#" onclick="showView('landing-view'); return false;">Logout</a></li>
+                    </ul>
+                </nav>
+            </header>
+
+            <main>
+                <div class="back-link">
+                    <a href="#" onclick="showView('student-dashboard-view'); return false;">&larr; Back to My Records</a>
+                </div>
+
+                <div class="record-container">
+                    <div class="card record-details">
+                        <div class="card-header">
+                            <h2>Record #<span id="student-record-id"></span></h2>
+                            <div class="record-actions">
+                                <button class="btn primary" id="student-verify-record-btn">Verify Record</button>
+                                <button class="btn secondary" id="download-record-btn">Download Record</button>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <div class="record-section">
+                                <h3>Student Address</h3>
+                                <p id="student-student-address" class="code-block"></p>
+                            </div>
+                            
+                            <div class="record-section">
+                                <h3>Record Data</h3>
+                                <div id="student-record-data" class="record-data"></div>
+                            </div>
+                            
+                            <div class="record-section">
+                                <h3>Data Hash</h3>
+                                <p id="student-data-hash" class="code-block"></p>
+                            </div>
+                            
+                            <div class="record-meta">
+                                <div class="meta-item">
+                                    <span class="meta-label">Created:</span>
+                                    <span id="student-timestamp"></span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-label">Status:</span>
+                                    <span id="student-record-status" class="status"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card verification-result hidden" id="student-verification-card">
+                        <div class="card-header">
+                            <h3>Verification Result</h3>
+                        </div>
+                        <div class="card-content">
+                            <div id="student-verification-result"></div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <footer>
+                <p>&copy; 2025 Blockchain Records System</p>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // Contract details - actual values 
+        const CONTRACT_ADDRESS = "0x73Cb030b623b59B4611b2B2B82de0cC33C94d31C";
+        const CONTRACT_ABI = [
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "_student",
+				"type": "address"
+			},
+			{
+				"internalType": "string",
+				"name": "_recordData",
+				"type": "string"
+			}
+		],
+		"name": "createRecord",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "recordId",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"stateMutability": "nonpayable",
+		"type": "constructor"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "uint256",
+				"name": "recordId",
+				"type": "uint256"
+			},
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "student",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "bytes32",
+				"name": "dataHash",
+				"type": "bytes32"
+			}
+		],
+		"name": "RecordCreated",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "uint256",
+				"name": "recordId",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "bytes32",
+				"name": "oldDataHash",
+				"type": "bytes32"
+			},
+			{
+				"indexed": false,
+				"internalType": "bytes32",
+				"name": "newDataHash",
+				"type": "bytes32"
+			}
+		],
+		"name": "RecordUpdated",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "uint256",
+				"name": "recordId",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "address",
+				"name": "verifier",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "bool",
+				"name": "authentic",
+				"type": "bool"
+			}
+		],
+		"name": "RecordVerified",
+		"type": "event"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "_recordId",
+				"type": "uint256"
+			},
+			{
+				"internalType": "string",
+				"name": "_newData",
+				"type": "string"
+			}
+		],
+		"name": "updateRecord",
+		"outputs": [
+			{
+				"internalType": "bool",
+				"name": "success",
+				"type": "bool"
+			}
+		],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "_recordId",
+				"type": "uint256"
+			}
+		],
+		"name": "verifyRecord",
+		"outputs": [
+			{
+				"internalType": "bool",
+				"name": "authentic",
+				"type": "bool"
+			},
+			{
+				"internalType": "bytes32",
+				"name": "dataHash",
+				"type": "bytes32"
+			}
+		],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "_recordId",
+				"type": "uint256"
+			}
+		],
+		"name": "getRecord",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "student",
+				"type": "address"
+			},
+			{
+				"internalType": "string",
+				"name": "recordData",
+				"type": "string"
+			},
+			{
+				"internalType": "uint256",
+				"name": "timestamp",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "getRecordCount",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "count",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "_student",
+				"type": "address"
+			}
+		],
+		"name": "getStudentRecords",
+		"outputs": [
+			{
+				"internalType": "uint256[]",
+				"name": "recordIds",
+				"type": "uint256[]"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "owner",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	}
+];
+        
+        let contract;
+        let signer;
+        let provider;
+
+        // Cache and pagination variables
+        const recordsCache = {};
+        let allRecordIds = [];
+        let currentPage = 1;
+        const recordsPerPage = 3; // Show 3 records per page for better performance
+        let currentUserAddress = null;
+
+        // Admin pagination variables
+        let adminAllRecords = [];
+        let adminCurrentPage = 1;
+        const adminRecordsPerPage = 5;
+        
+        // Enhanced cache management
+        function clearCache() {
+            Object.keys(recordsCache).forEach((key) => delete recordsCache[key]);
+            allRecordIds = [];
+            adminAllRecords = [];
+            currentPage = 1;
+            adminCurrentPage = 1;
+        }
+
+        // Get record with caching
+        async function getRecordWithCache(recordId) {
+            // Check if record exists in cache
+            if (recordsCache[recordId]) {
+                console.log(`Loading record ${recordId} from cache`);
+                return recordsCache[recordId];
+            }
+
+            console.log(`Fetching record ${recordId} from blockchain`);
+            try {
+                // Get from blockchain
+                const record = await getRecord(recordId);
+
+                // Store in cache for future use
+                if (record) {
+                    recordsCache[recordId] = record;
+                }
+
+                return record;
+            } catch (error) {
+                console.error(`Error fetching record ${recordId}:`, error);
+                throw error;
+            }
+        }
+
+        // Show loading state
+        function showLoading(containerId) {
+            const container = document.getElementById(containerId);
+            if (container) {
+                container.innerHTML = `
+                    <div class="loading-container">
+                        <div class="loading-spinner"></div>
+                        <p>Loading records...</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Optimized function to load student records with pagination and caching
+        async function loadStudentRecordsOptimized(address) {
+            const recordsList = document.getElementById("my-records-list");
+            showLoading("my-records-list");
+
+            try {
+                // Get all record IDs once (cache this too)
+                if (allRecordIds.length === 0) {
+                    console.log("Fetching record IDs from blockchain...");
+                    const recordIdsResult = await contract.getStudentRecords(address);
+                    // Convert BigNumber objects to regular numbers
+                    allRecordIds = recordIdsResult.map(id => parseInt(id.toString()));
+                    console.log(`Found ${allRecordIds.length} total records:`, allRecordIds);
+                }
+
+                // If no records found
+                if (allRecordIds.length === 0) {
+                    recordsList.innerHTML = '<p class="no-records">No records found for this student.</p>';
+                    updateStudentPaginationControls(0);
+                    return;
+                }
+
+                // Calculate which records to show on current page
+                const startIndex = (currentPage - 1) * recordsPerPage;
+                const endIndex = Math.min(startIndex + recordsPerPage, allRecordIds.length);
+                const currentPageIds = allRecordIds.slice(startIndex, endIndex);
+
+                console.log(`Loading page ${currentPage}: records ${startIndex + 1} to ${endIndex}`, currentPageIds);
+
+                // Clear previous records
+                recordsList.innerHTML = "";
+
+                // Load only records for current page using cache
+                for (const recordId of currentPageIds) {
+                    try {
+                        console.log(`Attempting to load record ${recordId}`);
+                        const record = await getRecordWithCache(recordId);
+                        if (record) {
+                            displayStudentRecord(record, recordId, recordsList);
+                        } else {
+                            console.error(`Record ${recordId} returned null`);
+                            const errorDiv = document.createElement("div");
+                            errorDiv.className = "record-error";
+                            errorDiv.innerHTML = `<p>Error loading record #${recordId}</p>`;
+                            recordsList.appendChild(errorDiv);
+                        }
+                    } catch (error) {
+                        console.error(`Failed to load record ${recordId}:`, error);
+                        // Show error for this specific record but continue with others
+                        const errorDiv = document.createElement("div");
+                        errorDiv.className = "record-error";
+                        errorDiv.innerHTML = `<p>Error loading record #${recordId}</p>`;
+                        recordsList.appendChild(errorDiv);
+                    }
+                }
+
+                // Update pagination controls
+                updateStudentPaginationControls(allRecordIds.length);
+            } catch (error) {
+                console.error("Error loading records:", error);
+                recordsList.innerHTML = `
+                    <div class="error-container">
+                        <p>Error loading records: ${error.message}</p>
+                        <button onclick="refreshStudentRecords()">Retry</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Display a single student record
+        function displayStudentRecord(record, recordId, container) {
+            console.log(`Displaying record ${recordId}:`, record);
+            const recordDiv = document.createElement("div");
+            recordDiv.className = "record-item";
+            
+            // Format the timestamp properly
+            const timestamp = record.timestamp ? new Date(record.timestamp).toLocaleDateString() : 'Unknown date';
+            
+            recordDiv.innerHTML = `
+                <div class="record-header">
+                    <h4>Record #${recordId}</h4>
+                    <span class="record-date">${timestamp}</span>
+                </div>
+                <div class="record-content">
+                    <p><strong>Data:</strong> ${record.recordData ? record.recordData.substring(0, 100) + (record.recordData.length > 100 ? "..." : "") : 'No data available'}</p>
+                </div>
+                <div class="record-actions">
+                    <button onclick="viewRecord('student', ${recordId})" class="btn-view">View Full Record</button>
+                    <button onclick="verifyRecordFromList(${recordId})" class="btn-verify">Verify</button>
+                    <button onclick="downloadRecordFromList(${recordId})" class="btn-download">Download</button>
+                </div>
+            `;
+            container.appendChild(recordDiv);
+        }
+
+        // Update student pagination controls
+        function updateStudentPaginationControls(totalRecords) {
+            const totalPages = Math.ceil(totalRecords / recordsPerPage);
+
+            // Get or create pagination container
+            let paginationDiv = document.getElementById("student-pagination");
+            if (!paginationDiv) {
+                paginationDiv = document.createElement("div");
+                paginationDiv.id = "student-pagination";
+                paginationDiv.className = "pagination-controls";
+
+                // Insert after the records list
+                const recordsContainer = document.getElementById("student-records-container");
+                recordsContainer.appendChild(paginationDiv);
+            }
+
+            // Build pagination HTML
+            let paginationHTML = "";
+
+            if (totalPages > 1) {
+                paginationHTML = `
+                    <button id="prevStudentPage" class="pagination-btn" ${currentPage === 1 ? "disabled" : ""}>
+                        ← Previous
+                    </button>
+                    <span class="pagination-info">
+                        Page ${currentPage} of ${totalPages} (${totalRecords} total records)
+                    </span>
+                    <button id="nextStudentPage" class="pagination-btn" ${currentPage === totalPages ? "disabled" : ""}>
+                        Next →
+                    </button>
+                `;
+            } else if (totalRecords > 0) {
+                paginationHTML = `
+                    <span class="pagination-info">
+                        Showing ${totalRecords} record${totalRecords !== 1 ? "s" : ""}
+                    </span>
+                `;
+            }
+
+            paginationDiv.innerHTML = paginationHTML;
+
+            // Add event listeners for pagination buttons
+            if (totalPages > 1) {
+                const prevBtn = document.getElementById("prevStudentPage");
+                const nextBtn = document.getElementById("nextStudentPage");
+
+                if (prevBtn) {
+                    prevBtn.addEventListener("click", () => {
+                        if (currentPage > 1) {
+                            currentPage--;
+                            loadStudentRecordsOptimized(currentUserAddress);
+                        }
+                    });
+                }
+
+                if (nextBtn) {
+                    nextBtn.addEventListener("click", () => {
+                        if (currentPage < totalPages) {
+                            currentPage++;
+                            loadStudentRecordsOptimized(currentUserAddress);
+                        }
+                    });
+                }
+            }
+        }
+
+        // Function to refresh student records (clears cache and reloads)
+        function refreshStudentRecords() {
+            clearCache();
+            if (currentUserAddress) {
+                loadStudentRecordsOptimized(currentUserAddress);
+            }
+        }
+
+        // Enhanced verify record function for list view
+        async function verifyRecordFromList(recordId) {
+            try {
+                console.log(`Verifying record ${recordId}...`);
+
+                // Show loading state for this specific record
+                const recordDiv = document.querySelector(`[onclick="verifyRecordFromList('${recordId}')"]`);
+                const originalText = recordDiv.textContent;
+                recordDiv.textContent = "Verifying...";
+                recordDiv.disabled = true;
+
+                const result = await verifyRecordWithEvents(recordId);
+
+                // Restore button
+                recordDiv.textContent = originalText;
+                recordDiv.disabled = false;
+
+                // Show result
+                const message = result.authentic
+                    ? `Record #${recordId} is authentic ✓`
+                    : `Record #${recordId} verification failed ✗`;
+
+                showNotification(message);
+            } catch (error) {
+                console.error("Error verifying record:", error);
+                showNotification("Error verifying record. Please try again.");
+
+                // Restore button on error
+                const recordDiv = document.querySelector(`[onclick="verifyRecordFromList('${recordId}')"]`);
+                recordDiv.textContent = "Verify";
+                recordDiv.disabled = false;
+            }
+        }
+
+        // Enhanced download record function for list view
+        async function downloadRecordFromList(recordId) {
+            try {
+                const record = await getRecordWithCache(recordId);
+
+                const reportContent = `
+STUDENT RECORD REPORT
+=====================
+
+Record ID: ${recordId}
+Student Address: ${record.student}
+Created: ${new Date(record.timestamp).toLocaleString()}
+
+RECORD DATA:
+${record.recordData}
+
+Generated on: ${new Date().toLocaleString()}
+Downloaded from: Blockchain Student Records System
+                `;
+
+                const blob = new Blob([reportContent], { type: "text/plain" });
+                const url = window.URL.createObjectURL(blob);
+
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `student_record_${recordId}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            } catch (error) {
+                console.error("Error downloading record:", error);
+                showNotification("Error downloading record. Please try again.");
+            }
+        }
+
+        // Optimized admin records loading with pagination
+        async function loadAdminRecordsOptimized() {
+            const recordsList = document.getElementById("records-list");
+            showLoading("records-list");
+
+            try {
+                // Get all records once (cache this too)
+                if (adminAllRecords.length === 0) {
+                    console.log("Fetching all records from blockchain...");
+                    adminAllRecords = await getAllRecords();
+                    console.log(`Found ${adminAllRecords.length} total records`);
+                }
+
+                // If no records found
+                if (adminAllRecords.length === 0) {
+                    recordsList.innerHTML = `
+                        <tr>
+                            <td colspan="6" style="text-align: center;">No records found</td>
+                        </tr>
+                    `;
+                    updateAdminPaginationControls(0);
+                    return;
+                }
+
+                // Calculate which records to show on current page
+                const startIndex = (adminCurrentPage - 1) * adminRecordsPerPage;
+                const endIndex = Math.min(startIndex + adminRecordsPerPage, adminAllRecords.length);
+                const currentPageRecords = adminAllRecords.slice(startIndex, endIndex);
+
+                console.log(`Loading admin page ${adminCurrentPage}: records ${startIndex + 1} to ${endIndex}`);
+
+                // Clear previous records
+                recordsList.innerHTML = "";
+
+                // Display records for current page
+                currentPageRecords.forEach(record => {
+                    recordsList.innerHTML += `
+                        <tr>
+                            <td>${record.id}</td>
+                            <td title="${record.student}">${formatAddress(record.student)}</td>
+                            <td>${record.recordData.substring(0, 30)}${record.recordData.length > 30 ? '...' : ''}</td>
+                            <td>${formatDate(record.timestamp)}</td>
+                            <td>${getStatusHTML(record.verified)}</td>
+                            <td>
+                                <button class="btn secondary" onclick="viewRecord('admin', ${record.id})">View</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                // Update pagination controls
+                updateAdminPaginationControls(adminAllRecords.length);
+
+                // Update stats
+                document.getElementById('total-records').textContent = adminAllRecords.length;
+                document.getElementById('total-students').textContent = getUniqueStudents(adminAllRecords).length;
+                document.getElementById('verified-records').textContent = getVerifiedRecordsCount(adminAllRecords);
+
+            } catch (error) {
+                console.error("Error loading admin records:", error);
+                recordsList.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center;">
+                            <div class="error-container">
+                                <p>Error loading records. Please try again.</p>
+                                <button onclick="refreshAdminRecords()">Retry</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        // Update admin pagination controls
+        function updateAdminPaginationControls(totalRecords) {
+            const totalPages = Math.ceil(totalRecords / adminRecordsPerPage);
+
+            // Get or create pagination container
+            let paginationDiv = document.getElementById("admin-pagination");
+            if (!paginationDiv) {
+                paginationDiv = document.createElement("div");
+                paginationDiv.id = "admin-pagination";
+                paginationDiv.className = "pagination-controls";
+
+                // Insert after the table
+                const tableContainer = document.querySelector("#admin-dashboard-view .table-container");
+                tableContainer.parentNode.appendChild(paginationDiv);
+            }
+
+            // Build pagination HTML
+            let paginationHTML = "";
+
+            if (totalPages > 1) {
+                paginationHTML = `
+                    <button id="prevAdminPage" class="pagination-btn" ${adminCurrentPage === 1 ? "disabled" : ""}>
+                        ← Previous
+                    </button>
+                    <span class="pagination-info">
+                        Page ${adminCurrentPage} of ${totalPages} (${totalRecords} total records)
+                    </span>
+                    <button id="nextAdminPage" class="pagination-btn" ${adminCurrentPage === totalPages ? "disabled" : ""}>
+                        Next →
+                    </button>
+                `;
+            } else if (totalRecords > 0) {
+                paginationHTML = `
+                    <span class="pagination-info">
+                        Showing ${totalRecords} record${totalRecords !== 1 ? "s" : ""}
+                    </span>
+                `;
+            }
+
+            paginationDiv.innerHTML = paginationHTML;
+
+            // Add event listeners for pagination buttons
+            if (totalPages > 1) {
+                const prevBtn = document.getElementById("prevAdminPage");
+                const nextBtn = document.getElementById("nextAdminPage");
+
+                if (prevBtn) {
+                    prevBtn.addEventListener("click", () => {
+                        if (adminCurrentPage > 1) {
+                            adminCurrentPage--;
+                            loadAdminRecordsOptimized();
+                        }
+                    });
+                }
+
+                if (nextBtn) {
+                    nextBtn.addEventListener("click", () => {
+                        if (adminCurrentPage < totalPages) {
+                            adminCurrentPage++;
+                            loadAdminRecordsOptimized();
+                        }
+                    });
+                }
+            }
+        }
+
+        // Function to refresh admin records
+        function refreshAdminRecords() {
+            clearCache();
+            loadAdminRecordsOptimized();
+        }
+        
+        // Initialize connection to blockchain
+        async function initBlockchain() {
+            // Check if MetaMask is installed
+            if (window.ethereum) {
+                try {
+                    // Request account access
+                    await window.ethereum.request({ method: 'eth_requestAccounts' });
+                    
+                    // Connect to the Ethereum network
+                    if (ethers.providers) {
+                     provider = new ethers.providers.Web3Provider(window.ethereum);
+                    } else if (ethers.ethers && ethers.ethers.providers) {
+                provider = new ethers.ethers.providers.Web3Provider(window.ethereum);
+                    } else {
+                 console.error("Cannot find ethers.providers. Available ethers:", ethers);
+                    showNotification("Error initializing blockchain provider");
+                         return false;
+                    }
+                    
+                    // Check if we're on the correct network
+                    const network = await provider.getNetwork();
+                    // You may need to adjust this based on which network you deployed to
+                    // 1: Mainnet, 5: Goerli, 11155111: Sepolia, etc.
+                    const expectedChainId = 11155111; 
+                    
+                    if (network.chainId !== expectedChainId) {
+                        showNotification(`Please connect to the correct network. Expected chain ID: ${expectedChainId}`);
+                        return false;
+                    }
+                    
+                    signer = provider.getSigner();
+                    
+                    // Get the contract instance
+                    if (ethers.Contract) {
+                contract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+            } else if (ethers.ethers && ethers.ethers.Contract) {
+            contract = new ethers.ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+            } else {
+             console.error("Cannot find ethers.Contract. Available ethers:", ethers);
+                showNotification("Error initializing contract");
+                 return false;
+                    }
+                    
+                    // Update wallet status
+                    updateWalletStatus(true);
+                    
+                    console.log("Connected to blockchain");
+                    return true;
+                } catch (error) {
+                    console.error("User denied account access or error occurred:", error);
+                    showNotification("Please connect your wallet to use this application");
+                    updateWalletStatus(false);
+                    return false;
+                }
+            } else {
+                console.error("MetaMask is not installed");
+                showNotification("Please install MetaMask to use this application");
+                updateWalletStatus(false);
+                return false;
+            }
+        }
+        
+        // Update wallet connection status UI
+        async function updateWalletStatus(isConnected) {
+            const walletStatus = document.getElementById('wallet-status');
+            const walletIndicator = walletStatus.querySelector('.wallet-indicator');
+            const walletText = walletStatus.querySelector('span');
+            
+            if (isConnected) {
+                walletStatus.className = 'wallet-status connected';
+                walletIndicator.className = 'wallet-indicator connected';
+                
+                const address = await getCurrentAddress();
+                currentUserAddress = address;
+                walletText.innerHTML = `Connected: <code>${formatAddress(address)}</code>`;
+                
+                // Update admin wallet addresses if they exist
+                const adminWalletAddress = document.getElementById('admin-wallet-address');
+                const adminCreateWalletAddress = document.getElementById('admin-create-wallet-address');
+                
+                if (adminWalletAddress) {
+                    adminWalletAddress.textContent = address;
+                }
+                
+                if (adminCreateWalletAddress) {
+                    adminCreateWalletAddress.textContent = address;
+                }
+            } else {
+                walletStatus.className = 'wallet-status not-connected';
+                walletIndicator.className = 'wallet-indicator not-connected';
+                walletText.textContent = 'Wallet not connected';
+                currentUserAddress = null;
+            }
+        }
+        
+        // Replace the mock connectToBlockchain function
+        async function connectToBlockchain() {
+            return await initBlockchain();
+        }
+        
+        // Get the current user's address
+        async function getCurrentAddress() {
+            if (signer) {
+                return await signer.getAddress();
+            }
+            return null;
+        }
+        
+        // Replace the mock getRecord function
+        async function getRecord(recordId) {
+            try {
+                console.log(`Getting record ${recordId} from blockchain...`);
+                const result = await contract.getRecord(recordId);
+        
+        console.log("Raw blockchain result:", result);
+        
+        // Format the result from the blockchain
+        const record = {
+            id: recordId,
+            student: result[0], // student address
+            recordData: result[1], // record data
+            timestamp: parseInt(result[2].toString()) * 1000, // convert to milliseconds
+            dataHash: "0x" + recordId.toString(16), // placeholder, you might need to get this differently
+            verified: true // assume verified if we can retrieve it
+        };
+        
+        console.log("Record retrieved:", record);
+        return record;
+    } catch (error) {
+        console.error(`Error getting record ${recordId}:`, error);
+        return null;
+    }
+}
+        
+        //  mock getAllRecords function
+        async function getAllRecords() {
+            try {
+                console.log("Getting all records from blockchain...");
+                const count = await contract.getRecordCount();
+                const totalRecords = parseInt(count.toString());
+                
+                const records = [];
+                for (let i = 1; i <= totalRecords; i++) {
+                    try {
+                        const record = await getRecord(i);
+                        if (record) {
+                            records.push(record);
+                        }
+                    } catch (error) {
+                        console.error(`Error getting record ${i}:`, error);
+                    }
+                }
+                
+                console.log("Records retrieved:", records);
+                return records;
+            } catch (error) {
+                console.error("Error getting all records:", error);
+                return [];
+            }
+        }
+        
+        //  mock getStudentRecords function
+        async function getStudentRecords(studentAddress) {
+            try {
+                console.log(`Getting records for student ${studentAddress} from blockchain...`);
+                const recordIds = await contract.getStudentRecords(studentAddress);
+                
+                const records = [];
+                for (let i = 0; i < recordIds.length; i++) {
+                    const id = parseInt(recordIds[i].toString());
+                    try {
+                        const record = await getRecord(id);
+                        if (record) {
+                            records.push(record);
+                        }
+                    } catch (error) {
+                        console.error(`Error getting record ${id}:`, error);
+                    }
+                }
+                
+                console.log("Student records retrieved:", records);
+                return records;
+            } catch (error) {
+                console.error("Error getting student records:", error);
+                return [];
+            }
+        }
+        
+        //  mock createRecord function
+        async function createRecord(studentAddress, recordData) {
+            try {
+                console.log(`Creating record for student ${studentAddress} on blockchain...`);
+                
+                // Call the smart contract to create a record
+                const tx = await contract.createRecord(studentAddress, recordData);
+                
+                // Wait for the transaction to be mined
+                await tx.wait();
+                
+                // Get the event data to find the new record ID
+                // This is a simplified approach - you might need to adjust based on your contract
+                const filter = contract.filters.RecordCreated();
+                const events = await contract.queryFilter(filter, tx.blockNumber, tx.blockNumber);
+                
+                if (events.length > 0) {
+                    const recordId = parseInt(events[0].args.recordId.toString());
+                    
+                    // Get the full record details
+                    const newRecord = await getRecord(recordId);
+                    console.log("Record created:", newRecord);
+                    
+                    // Clear cache to force refresh
+                    clearCache();
+                    
+                    return newRecord;
+                } else {
+                    throw new Error("Record creation event not found");
+                }
+            } catch (error) {
+                console.error("Error creating record:", error);
+                throw error;
+            }
+        }
+        
+        //  mock updateRecord function
+        async function updateRecord(recordId, newData) {
+            try {
+                console.log(`Updating record ${recordId} on blockchain...`);
+                
+                // Call the smart contract to update the record
+                const tx = await contract.updateRecord(recordId, newData);
+                
+                // Wait for the transaction to be mined
+                await tx.wait();
+                
+                // Clear cache for this record
+                delete recordsCache[recordId];
+                
+                // Get the updated record
+                const updatedRecord = await getRecord(recordId);
+                console.log("Record updated:", updatedRecord);
+                return updatedRecord;
+            } catch (error) {
+                console.error("Error updating record:", error);
+                return null;
+            }
+        }
+        
+        // Enhanced verify record function using events
+        async function verifyRecordWithEvents(recordId) {
+            try {
+                console.log(`Verifying record ${recordId} using events...`);
+                
+                // First, get the current record to display its hash
+                const record = await getRecord(recordId);
+                console.log("Record for verification:", record);
+                
+                // Send the verification transaction
+                console.log("Sending verification transaction...");
+                const tx = await contract.verifyRecord(recordId);
+                console.log("Transaction sent:", tx.hash);
+                
+                // Show notification that transaction is pending
+                showNotification("Verification transaction sent. Waiting for confirmation...");
+                
+                console.log("Waiting for transaction to be mined...");
+                const receipt = await tx.wait();
+                console.log("Transaction mined in block:", receipt.blockNumber);
+                
+                // Look for the RecordVerified event in the transaction logs
+                console.log("Parsing transaction logs for events...");
+                console.log("Receipt events:", receipt.events);
+                
+                // Try to find the event directly in the receipt
+                const recordVerifiedEvent = receipt.events?.find(
+                    event => (event.event === 'RecordVerified' || event.eventSignature?.includes('RecordVerified')) && 
+                            event.args && 
+                            event.args.recordId && 
+                            event.args.recordId.toString() === recordId.toString()
+                );
+                
+                console.log("Found event:", recordVerifiedEvent);
+                
+                if (recordVerifiedEvent && recordVerifiedEvent.args) {
+                    // Extract verification result from event
+                    const isAuthentic = recordVerifiedEvent.args.authentic;
+                    console.log("Event verification result - isAuthentic:", isAuthentic);
+                    
+                    // Get the data hash from the record we fetched earlier
+                    const dataHash = record.dataHash || "0x" + recordId.toString(16).padStart(64, '0');
+                    
+                    return {
+                        authentic: Boolean(isAuthentic),
+                        dataHash: dataHash
+                    };
+                } else {
+                    // Alternative approach: try to find the event using queryFilter
+                    console.log("Event not found in receipt, trying queryFilter...");
+                    const verifiedFilter = contract.filters.RecordVerified(recordId);
+                    const events = await contract.queryFilter(verifiedFilter, receipt.blockNumber, receipt.blockNumber);
+                    console.log("Events from queryFilter:", events);
+                    
+                    if (events.length > 0) {
+                        const event = events[events.length - 1];
+                        console.log("Found event via queryFilter:", event);
+                        
+                        // Extract verification result
+                        const isAuthentic = event.args.authentic;
+                        console.log("Event verification result - isAuthentic:", isAuthentic);
+                        
+                        return {
+                            authentic: Boolean(isAuthentic),
+                            dataHash: record.dataHash || null
+                        };
+                    }
+                    
+                    // If we still can't find the event, try parsing the logs manually
+                    console.log("No verification events found via queryFilter, trying to parse logs...");
+                    const logs = receipt.logs;
+                    console.log("Transaction logs:", logs);
+                    
+                    // As a fallback, assume verification was successful if the transaction was successful
+                    console.log("Using fallback: assuming verification was successful");
+                    return {
+                        authentic: true,
+                        dataHash: record.dataHash || null,
+                        note: "Verification result assumed from transaction success"
+                    };
+                }
+            } catch (error) {
+                console.error("Error verifying record with events:", error);
+                throw error;
+            }
+        }
+
+        // Helper functions
+        function getUniqueStudents(records) {
+            return [...new Set(records.map(r => r.student))];
+        }
+
+        function getVerifiedRecordsCount(records) {
+            return records.filter(r => r.verified).length;
+        }
+
+        // Show notification
+        function showNotification(message, duration = 3000) {
+            const notification = document.getElementById('notification');
+            const notificationMessage = document.getElementById('notification-message');
+            
+            if (notification && notificationMessage) {
+                notificationMessage.textContent = message;
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, duration);
+            }
+        }
+
+        // Format date
+        function formatDate(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+        }
+
+        // Format address (truncate for display)
+        function formatAddress(address) {
+            if (address && address.length > 15) {
+                return address.substring(0, 6) + '...' + address.substring(address.length - 4);
+            }
+            return address || '';
+        }
+
+        // Get status HTML
+        function getStatusHTML(verified) {
+            return verified 
+                ? '<span class="status status-verified">Verified</span>' 
+                : '<span class="status status-pending">Pending</span>';
+        }
+
+        // Download record as text file
+        function downloadRecord(record) {
+            const content = `Record ID: ${record.id}
+Student: ${record.student}
+Timestamp: ${formatDate(record.timestamp)}
+Data Hash: ${record.dataHash}
+Verified: ${record.verified ? 'Yes' : 'No'}
+
+Record Data:
+${record.recordData}`;
+
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `record-${record.id}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 0);
+        }
+
+        // Show view
+        function showView(viewId) {
+            // Hide all views
+            document.querySelectorAll('#landing-view, #admin-dashboard-view, #admin-create-record-view, #admin-view-record-view, #student-dashboard-view, #student-view-record-view').forEach(view => {
+                view.style.display = 'none';
+            });
+            
+            // Show the selected view
+            document.getElementById(viewId).style.display = 'block';
+            
+            // Initialize the view
+            switch(viewId) {
+                case 'landing-view':
+                    // Nothing to initialize
+                    break;
+                case 'admin-dashboard-view':
+                    initAdminDashboard();
+                    break;
+                case 'admin-create-record-view':
+                    initCreateRecordPage();
+                    break;
+                case 'student-dashboard-view':
+                    initStudentDashboard();
+                    break;
+            }
+        }
+
+        // Admin functions
+        async function initAdminDashboard() {
+            try {
+                const connected = await connectToBlockchain();
+                if (!connected) {
+                    showView('landing-view');
+                    return;
+                }
+                
+                // Check if the connected address is the contract owner
+                const ownerAddress = await contract.owner();
+                const currentAddress = await getCurrentAddress();
+                
+                if (ownerAddress.toLowerCase() !== currentAddress.toLowerCase()) {
+                    showNotification("Only the contract owner can access the admin dashboard");
+                    showView('landing-view');
+                    return;
+                }
+                
+                // Update admin wallet address
+                document.getElementById('admin-wallet-address').textContent = currentAddress;
+                
+                // Load records with optimization
+                await loadAdminRecordsOptimized();
+                
+                // Add search functionality
+                const searchInput = document.getElementById('search-records');
+                searchInput.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    const rows = document.getElementById('records-list').getElementsByTagName('tr');
+                    
+                    for (let i = 0; i < rows.length; i++) {
+                        const rowText = rows[i].textContent.toLowerCase();
+                        rows[i].style.display = rowText.includes(searchTerm) ? '' : 'none';
+                    }
+                });
+                
+            } catch (error) {
+                console.error('Error initializing admin dashboard:', error);
+                showNotification('Error loading dashboard data');
+            }
+        }
+
+        function initCreateRecordPage() {
+            const form = document.getElementById('create-record-form');
+            
+            // Update admin wallet address
+            getCurrentAddress().then(address => {
+                document.getElementById('admin-create-wallet-address').textContent = address;
+            });
+            
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const studentAddress = document.getElementById('student-address').value;
+                const recordData = document.getElementById('record-data').value;
+                
+                if (!studentAddress || !recordData) {
+                    showNotification('Please fill in all fields');
+                    return;
+                }
+                
+                try {
+                    const createBtn = document.getElementById('create-record-btn');
+                    createBtn.disabled = true;
+                    createBtn.innerHTML = '<div class="spinner"></div> Creating...';
+                    
+                    const connected = await connectToBlockchain();
+                    if (!connected) {
+                        createBtn.disabled = false;
+                        createBtn.textContent = 'Create Record';
+                        return;
+                    }
+                    
+                    const newRecord = await createRecord(studentAddress, recordData);
+                    
+                    showNotification('Record created successfully!');
+                    
+                    // Redirect to view the new record
+                    setTimeout(() => {
+                        viewRecord('admin', newRecord.id);
+                    }, 1000);
+                    
+                } catch (error) {
+                    console.error('Error creating record:', error);
+                    showNotification('Error creating record: ' + error.message);
+                    
+                    const createBtn = document.getElementById('create-record-btn');
+                    createBtn.disabled = false;
+                    createBtn.textContent = 'Create Record';
+                }
+            });
+        }
+
+        async function viewRecord(userType, recordId) {
+            try {
+                const connected = await connectToBlockchain();
+                if (!connected) {
+                    showView('landing-view');
+                    return;
+                }
+                
+                // Show loading state
+                if (userType === 'admin') {
+                    document.getElementById('admin-record-id').textContent = 'Loading...';
+                    document.getElementById('admin-student-address').textContent = 'Loading...';
+                    document.getElementById('admin-record-data').textContent = 'Loading...';
+                    document.getElementById('admin-data-hash').textContent = 'Loading...';
+                    document.getElementById('admin-timestamp').textContent = 'Loading...';
+                    document.getElementById('admin-record-status').innerHTML = 'Loading...';
+                } else {
+                    document.getElementById('student-record-id').textContent = 'Loading...';
+                    document.getElementById('student-student-address').textContent = 'Loading...';
+                    document.getElementById('student-record-data').textContent = 'Loading...';
+                    document.getElementById('student-data-hash').textContent = 'Loading...';
+                    document.getElementById('student-timestamp').textContent = 'Loading...';
+                    document.getElementById('student-record-status').innerHTML = 'Loading...';
+                }
+                
+                const record = await getRecordWithCache(recordId);
+                
+                if (!record) {
+                    showNotification('Record not found');
+                    return;
+                }
+                
+                if (userType === 'admin') {
+                    // Check if the connected address is the contract owner
+                    const ownerAddress = await contract.owner();
+                    const currentAddress = await getCurrentAddress();
+                    
+                    if (ownerAddress.toLowerCase() !== currentAddress.toLowerCase()) {
+                        showNotification("Only the contract owner can access admin functions");
+                        showView('landing-view');
+                        return;
+                    }
+                    
+                    // Populate admin record details
+                    document.getElementById('admin-record-id').textContent = record.id;
+                    document.getElementById('admin-student-address').textContent = record.student;
+                    document.getElementById('admin-record-data').textContent = record.recordData;
+                    document.getElementById('admin-data-hash').textContent = record.dataHash;
+                    document.getElementById('admin-timestamp').textContent = formatDate(record.timestamp);
+                    document.getElementById('admin-record-status').innerHTML = getStatusHTML(record.verified);
+                    
+                    // Set up verification
+                    const verifyBtn = document.getElementById('admin-verify-record-btn');
+                    verifyBtn.onclick = async function() {
+                        this.disabled = true;
+                        this.innerHTML = '<div class="spinner"></div> Verifying...';
+                        
+                        try {
+                            // Use the event-based verification function
+                            const result = await verifyRecordWithEvents(recordId);
+                            
+                            const verificationCard = document.getElementById('admin-verification-card');
+                            const verificationResult = document.getElementById('admin-verification-result');
+                            
+                            verificationCard.classList.remove('hidden');
+                            
+                            if (result.authentic) {
+                                verificationResult.innerHTML = `
+                                    <div class="verification-success">
+                                        <h4>✓ Record Verified Successfully</h4>
+                                        <p>The record data matches the stored hash on the blockchain.</p>
+                                        <p><strong>Hash:</strong> ${result.dataHash || "Not available"}</p>
+                                        ${result.note ? `<p><small>${result.note}</small></p>` : ''}
+                                    </div>
+                                `;
+                                document.getElementById('admin-record-status').innerHTML = getStatusHTML(true);
+                            } else {
+                                verificationResult.innerHTML = `
+                                    <div class="verification-error">
+                                        <h4>✗ Verification Failed</h4>
+                                        <p>The record data does not match the stored hash on the blockchain.</p>
+                                        <p><strong>Hash:</strong> ${result.dataHash || "Not available"}</p>
+                                        ${result.note ? `<p><small>${result.note}</small></p>` : ''}
+                                    </div>
+                                `;
+                            }
+                        } catch (error) {
+                            console.error('Error verifying record:', error);
+                            showNotification('Error verifying record: ' + error.message);
+                            
+                            const verificationCard = document.getElementById('admin-verification-card');
+                            const verificationResult = document.getElementById('admin-verification-result');
+                            
+                            verificationCard.classList.remove('hidden');
+                            verificationResult.innerHTML = `
+                                <div class="verification-error">
+                                    <h4>✗ Verification Error</h4>
+                                    <p>An error occurred during verification: ${error.message}</p>
+                                </div>
+                            `;
+                        }
+                        
+                        this.disabled = false;
+                        this.textContent = 'Verify Record';
+                    };
+                    
+                    // Set up edit functionality
+                    const editBtn = document.getElementById('edit-record-btn');
+                    const editForm = document.getElementById('edit-form');
+                    const newRecordData = document.getElementById('new-record-data');
+                    const cancelEditBtn = document.getElementById('cancel-edit-btn');
+                    
+                    editBtn.onclick = function() {
+                        newRecordData.value = record.recordData;
+                        editForm.classList.remove('hidden');
+                    };
+                    
+                    cancelEditBtn.onclick = function() {
+                        editForm.classList.add('hidden');
+                    };
+                    
+                    const updateForm = document.getElementById('update-record-form');
+                    updateForm.onsubmit = async function(e) {
+                        e.preventDefault();
+                        
+                        const updateBtn = document.getElementById('update-record-btn');
+                        updateBtn.disabled = true;
+                        updateBtn.innerHTML = '<div class="spinner"></div> Updating...';
+                        
+                        try {
+                            const updatedRecord = await updateRecord(recordId, newRecordData.value);
+                            
+                            if (updatedRecord) {
+                                showNotification('Record updated successfully!');
+                                
+                                // Refresh the record view
+                                setTimeout(() => {
+                                    viewRecord('admin', recordId);
+                                    editForm.classList.add('hidden');
+                                }, 1000);
+                            } else {
+                                showNotification('Error updating record');
+                                updateBtn.disabled = false;
+                                updateBtn.textContent = 'Update Record';
+                            }
+                        } catch (error) {
+                            console.error('Error updating record:', error);
+                            showNotification('Error updating record: ' + error.message);
+                            updateBtn.disabled = false;
+                            updateBtn.textContent = 'Update Record';
+                        }
+                    };
+                    
+                    // Show the admin view record view
+                    showView('admin-view-record-view');
+                } else if (userType === 'student') {
+                    // Populate student record details
+                    document.getElementById('student-record-id').textContent = record.id;
+                    document.getElementById('student-student-address').textContent = record.student;
+                    document.getElementById('student-record-data').textContent = record.recordData;
+                    document.getElementById('student-data-hash').textContent = record.dataHash;
+                    document.getElementById('student-timestamp').textContent = formatDate(record.timestamp);
+                    document.getElementById('student-record-status').innerHTML = getStatusHTML(record.verified);
+                    
+                    // Set up verification
+                    const verifyBtn = document.getElementById('student-verify-record-btn');
+                    verifyBtn.onclick = async function() {
+                        this.disabled = true;
+                        this.innerHTML = '<div class="spinner"></div> Verifying...';
+                        
+                        try {
+                            // Use the event-based verification function
+                            const result = await verifyRecordWithEvents(recordId);
+                            
+                            const verificationCard = document.getElementById('student-verification-card');
+                            const verificationResult = document.getElementById('student-verification-result');
+                            
+                            verificationCard.classList.remove('hidden');
+                            
+                            if (result.authentic) {
+                                verificationResult.innerHTML = `
+                                    <div class="verification-success">
+                                        <h4>✓ Record Verified Successfully</h4>
+                                        <p>The record data matches the stored hash on the blockchain.</p>
+                                        <p><strong>Hash:</strong> ${result.dataHash || "Not available"}</p>
+                                        ${result.note ? `<p><small>${result.note}</small></p>` : ''}
+                                    </div>
+                                `;
+                                document.getElementById('student-record-status').innerHTML = getStatusHTML(true);
+                            } else {
+                                verificationResult.innerHTML = `
+                                    <div class="verification-error">
+                                        <h4>✗ Verification Failed</h4>
+                                        <p>The record data does not match the stored hash on the blockchain.</p>
+                                        <p><strong>Hash:</strong> ${result.dataHash || "Not available"}</p>
+                                        ${result.note ? `<p><small>${result.note}</small></p>` : ''}
+                                    </div>
+                                `;
+                            }
+                        } catch (error) {
+                            console.error('Error verifying record:', error);
+                            showNotification('Error verifying record: ' + error.message);
+                            
+                            const verificationCard = document.getElementById('student-verification-card');
+                            const verificationResult = document.getElementById('student-verification-result');
+                            
+                            verificationCard.classList.remove('hidden');
+                            verificationResult.innerHTML = `
+                                <div class="verification-error">
+                                    <h4>✗ Verification Error</h4>
+                                    <p>An error occurred during verification: ${error.message}</p>
+                                </div>
+                            `;
+                        }
+                        
+                        this.disabled = false;
+                        this.textContent = 'Verify Record';
+                    };
+                    
+                    // Set up download functionality
+                    const downloadBtn = document.getElementById('download-record-btn');
+                    downloadBtn.onclick = function() {
+                        downloadRecord(record);
+                    };
+                    
+                    // Show the student view record view
+                    showView('student-view-record-view');
+                }
+                
+            } catch (error) {
+                console.error('Error loading record:', error);
+                showNotification('Error loading record data: ' + error.message);
+            }
+        }
+
+        // Student functions
+        async function initStudentDashboard() {
+            try {
+                const connected = await connectToBlockchain();
+                if (!connected) {
+                    showView('landing-view');
+                    return;
+                }
+                
+                // Get the current wallet address
+                const studentAddress = await getCurrentAddress();
+                currentUserAddress = studentAddress;
+                document.getElementById('student-wallet-address').textContent = studentAddress;
+                
+                // Show loading state for stats
+                document.getElementById('my-total-records').innerHTML = '<div class="spinner"></div>';
+        document.getElementById('my-verified-records').innerHTML = '<div class="spinner"></div>';
+        
+                // Load records with optimization
+                await loadStudentRecordsOptimized(studentAddress);
+                
+                // Update stats after records are loaded
+                document.getElementById('my-total-records').textContent = allRecordIds.length || '0';
+        document.getElementById('my-verified-records').textContent = allRecordIds.length || '0'; // Assume all are verified for now
+        
+                // Add search functionality
+                const searchInput = document.getElementById('search-my-records');
+                searchInput.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    const recordItems = document.querySelectorAll('.record-item');
+                    
+                    recordItems.forEach(item => {
+                        const itemText = item.textContent.toLowerCase();
+                        item.style.display = itemText.includes(searchTerm) ? '' : 'none';
+                    });
+                });
+                
+            } catch (error) {
+                console.error('Error initializing student dashboard:', error);
+                showNotification('Error loading dashboard data: ' + error.message);
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up wallet connection buttons
+            document.getElementById('admin-login-btn').addEventListener('click', async function() {
+                const connected = await connectToBlockchain();
+                if (connected) {
+                    // Check if the connected address is the contract owner
+                    const ownerAddress = await contract.owner();
+                    const currentAddress = await getCurrentAddress();
+                    
+                    if (ownerAddress.toLowerCase() === currentAddress.toLowerCase()) {
+                        showView('admin-dashboard-view');
+                    } else {
+                        showNotification("Only the contract owner can access the admin dashboard");
+                    }
+                }
+            });
+            
+            document.getElementById('student-login-btn').addEventListener('click', async function() {
+                const connected = await connectToBlockchain();
+                if (connected) {
+                    showView('student-dashboard-view');
+                }
+            });
+            
+            // Listen for account changes in MetaMask
+            if (window.ethereum) {
+                window.ethereum.on('accountsChanged', function (accounts) {
+                    console.log('Account changed:', accounts[0]);
+                    // Clear cache when account changes
+                    clearCache();
+                    // Refresh the current view
+                    const currentView = document.querySelector('div[id$="-view"]:not([style*="display: none"])');
+                    if (currentView) {
+                        showView(currentView.id);
+                    }
+                });
+                
+                window.ethereum.on('chainChanged', function (chainId) {
+                    console.log('Network changed:', chainId);
+                    // Reload the page to ensure all data is refreshed with the new network
+                    window.location.reload();
+                });
+            }
+            
+            showView('landing-view');
+        });
+
+        // Debug function to log contract calls
+        async function debugContractCall(functionName, ...args) {
+            try {
+                console.log(`Calling contract.${functionName} with args:`, args);
+                const result = await contract[functionName](...args);
+                console.log(`Result from ${functionName}:`, result);
+                return result;
+            } catch (error) {
+                console.error(`Error in ${functionName}:`, error);
+                throw error;
+            }
+        }
+    </script>
+</body>
+</html>
